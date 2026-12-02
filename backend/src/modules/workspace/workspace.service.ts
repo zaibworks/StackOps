@@ -620,3 +620,15 @@ return prisma.$transaction( async (tx) =>{
 
 })
 }
+
+export const revokeInvitation = async(workspaceId:number,inviteId:number,userId:number)=>{
+
+const { count } = await prisma.workspaceInvite.updateMany({
+  where: { id: inviteId, invitedBy: userId, status: "PENDING" },
+  data: { status: "REVOKED" },
+});
+
+if (count !== 1) throw new Error("Pending invitation not found");
+
+
+}
