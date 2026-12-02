@@ -11,7 +11,8 @@ import { createWorkspace,
     deleteWorkspace,
     lastOpenedUpdated,
     createInvitation,
-    acceptInvitation
+    acceptInvitation,
+    rejectInvitation
     
  } from "./workspace.service.js";
  import type { Response,Request } from "express";
@@ -295,3 +296,24 @@ export const acceptInvitationController =async(req:Request,res:Response)=>{
     }
     }
 }
+
+export const rejectInvitationController= async(req:Request,res:Response)=>{
+try {
+    const token = req.body.token
+    const userId = req.user?.userId
+
+    if(typeof userId != 'number'){
+        throw new Error('UserId is invalid')
+    }
+
+    const {id,status} = await rejectInvitation(token,userId)
+
+    res.status(200).json({message:'Invitation Rejected Successfully',id})
+    
+} catch (e) {
+     if(e instanceof Error){
+        res.status(400).json({ message: e.message });
+    }
+}
+}
+
