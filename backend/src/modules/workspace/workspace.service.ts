@@ -498,3 +498,125 @@ return {
 };
 
 }
+
+
+export const acceptInvitation = async (token: string, userId: number) => {
+  const currentUser = await prisma.user.findUnique({
+    where: { id: userId },
+  });
+  if (!currentUser) {
+    throw new Error("No logged in User");
+  }
+
+  const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+
+  return prisma.$transaction(async (tx) => {
+    const invite = await tx.workspaceInvite.findUnique({
+      where: { tokenHash },
+    });
+
+    // email normalization
+    if (
+      !invite ||
+      invite.email !== currentUser.email.trim().toLowerCase()
+    ) {
+      throw new Error("Invitation not found");
+    }
+
+    if (invite.status !== "PENDING") {
+      throw new Error(`Invitation already ${invite.status.toLowerCase()}`);
+    }
+
+    if (invite.expiresAt <= new Date()) {
+      throw new Error("Invitation has expired");
+    }
+
+    // double-click / parallel request se bachne ke liye
+    const { count } = await tx.workspaceInvite.updateMany({
+      where: {
+        id: invite.id,
+        status: "PENDING",
+        expiresAt: { gt: new Date() },
+      },
+      data: { status: "ACCEPTED" },
+    });
+
+    if (count !== 1) {
+      throw new Error("Invitation is no longer valid");
+    }
+
+   
+    const membership = await tx.membership.upsert({
+      where: {
+        userId_workspaceId: {
+          userId,
+          workspaceId: invite.workspaceId,
+        },
+      },
+      update: {}, // already member hai to role change nhi krna hai
+      create: {
+        userId,
+        workspaceId: invite.workspaceId,
+        role: invite.role,
+      },
+    });
+
+    return {
+      workspaceId: membership.workspaceId,
+      role: membership.role,
+    };
+  });
+};
+
+export const rejectInvitation = async(token:string,userId:number)=>{
+
+   const currentUser = await prisma.user.findUnique({
+    where: { id: userId },
+  });
+  if (!currentUser) {
+    throw new Error("No logged in User");
+  }
+
+  const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+
+return prisma.$transaction( async (tx) =>{
+
+  const invite = await tx.workspaceInvite.findUnique({
+      where: { tokenHash },
+    });
+
+    // email normalization
+    if (
+      !invite ||
+      invite.email !== currentUser.email.trim().toLowerCase()
+    ) {
+      throw new Error("Invitation not found");
+    }
+
+    if (invite.status !== "PENDING") {
+      throw new Error(`Invitation already ${invite.status.toLowerCase()}`);
+    }
+
+    if (invite.expiresAt <= new Date()) {
+      throw new Error("Invitation has expired");
+    }
+
+    const { count } = await tx.workspaceInvite.updateMany({
+      where: {
+        id: invite.id,
+        status: "PENDING",
+        expiresAt: { gt: new Date() },
+      },
+      data: { status: "DECLINED" },
+    });
+
+    if (count !== 1) {
+      throw new Error("Invitation is no longer valid");
+    }
+
+    return { 
+      id: invite.id, 
+      status: "DECLINED" as const };
+
+})
+}

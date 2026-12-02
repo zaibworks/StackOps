@@ -10,7 +10,9 @@ import { createWorkspaceController,
     leaveWorkspaceController,
     changeMemberRoleController,
     deleteWorkspaceController,
-    lastOpenedUpdatedController
+    lastOpenedUpdatedController,
+    createInvitationController,
+    acceptInvitationController
 } from './workspace.controller.js'
 
 import { workspaceMemberMiddlware } from '../middleware/workspace.middleware.js'
@@ -30,6 +32,8 @@ router.delete('/:workspaceId/leave',authMiddlware,workspaceMemberMiddlware,leave
 router.get('/:workspaceId',authMiddlware,workspaceMemberMiddlware,getWorkspacebyIdController)
 router.delete('/:workspaceId',authMiddlware,workspaceMemberMiddlware,deleteWorkspaceController)
 router.patch('/:workspaceId/open',authMiddlware,workspaceMemberMiddlware,lastOpenedUpdatedController)
+router.post('/invitations/send',authMiddlware,acceptInvitationController)
+router.post('/invitations/accept',authMiddlware,acceptInvitationController)
 
 
 export default router
