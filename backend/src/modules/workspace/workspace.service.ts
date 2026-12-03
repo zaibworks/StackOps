@@ -404,11 +404,11 @@ const updated = await prisma.membership.update({
 }
 
 
-export const createInvitation = async (invitedBy: number,workspaceId: number,role: Role,email:string) => {
+export const createInvitation = async (userId: number,workspaceId: number,role: Role,email:string) => {
 
   // 2) pehle admin check (non-admin ko ye na pata chale ki user exist karta hai ya nahi)
   const admin = await prisma.membership.findUnique({
-    where: { userId_workspaceId: { userId: invitedBy, workspaceId } },
+    where: { userId_workspaceId: { userId, workspaceId } },
   });
   if (!admin || admin.role !== "admin") {
     throw new Error("Only workspace admins can send invitations");
@@ -426,7 +426,7 @@ export const createInvitation = async (invitedBy: number,workspaceId: number,rol
 
   const invitedUserId = invitedUser.id
 
-   if (invitedBy === invitedUserId) {
+   if (userId === invitedUserId) {
     throw new Error("You cannot invite yourself");
   }
 
@@ -462,7 +462,7 @@ export const createInvitation = async (invitedBy: number,workspaceId: number,rol
       }
 
       const invitation = await tx.workspaceInvite.create({
-        data: { workspaceId, invitedUserId, invitedBy, role, expiresAt },
+        data: { workspaceId, invitedUserId, invitedBy:userId, role, expiresAt },
       });
 
       return {
@@ -562,7 +562,7 @@ return prisma.$transaction( async (tx) =>{
         invitedUserId:currentUser.id
       },
     });
-    
+
     if (!invite) {
       throw new Error("Invitation not found");
     }
