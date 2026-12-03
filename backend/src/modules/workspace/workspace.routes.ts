@@ -13,7 +13,10 @@ import { createWorkspaceController,
     lastOpenedUpdatedController,
     createInvitationController,
     acceptInvitationController,
-    rejectInvitationController
+    rejectInvitationController,
+    revokeInvitationController,
+    listAdminInvitesController,
+    listReceivedInvitesController
 } from './workspace.controller.js'
 
 import { workspaceMemberMiddlware } from '../middleware/workspace.middleware.js'
@@ -36,6 +39,10 @@ router.patch('/:workspaceId/open',authMiddlware,workspaceMemberMiddlware,lastOpe
 router.post('/invitations/send',authMiddlware,createInvitationController)
 router.post('/invitations/accept',authMiddlware,acceptInvitationController)
 router.post('/invitations/reject',authMiddlware,rejectInvitationController)
+router.post('/invitations/:workspaceId/revoke/:inviteId',authMiddlware,revokeInvitationController)
+router.get('/invitations/sent/:workspaceId',authMiddlware,listAdminInvitesController)
+
+
 
 
 

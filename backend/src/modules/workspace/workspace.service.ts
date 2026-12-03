@@ -1,7 +1,7 @@
 import prisma from '../../db.js';
 import createActivity from '../../utils/createActivity.js';
 import type { CreateWorkspaceInput,UpdateWorksapceInput } from './workspace.schema.js';
-import { Role } from '@prisma/client';
+import { Role,InvitationStatus } from '@prisma/client';
 import crypto from "node:crypto";
 
 export const createWorkspace = async (name:string, userId:number) => {
@@ -403,123 +403,100 @@ const updated = await prisma.membership.update({
 
 }
 
-export const createInvitation = async(invitedBy:number,workspaceId:number,role:Role,email:string)=>{
 
-  const normalizedEmail = email.trim().toLowerCase();
+export const createInvitation = async (invitedBy: number,workspaceId: number,role: Role,email:string) => {
 
-const workspace = await prisma.workspace.findUnique({
-  where: {
-    id: workspaceId,
-  },
-});
-if(!workspace){
-  throw new Error('Cannot invite in current workspace')
-}
-const member = await prisma.membership.findUnique({
-  where: {
-    userId_workspaceId: {
-      userId: invitedBy,
-      workspaceId,
-    },
-  },
-});
-if (!member || member.role !== "admin") {
-  throw new Error("Only workspace admins can send invitations");
-}
-
- const invitedUser = await prisma.user.findUnique({
-       where:{
-        email:normalizedEmail
-       }
-     })
-     if (!invitedUser) {
-  throw new Error("User do not exist")
-}
-
-const existingMember = await prisma.membership.findUnique({
-  where:{
-    userId_workspaceId:{
-      userId:invitedUser.id,
-      workspaceId
-    }
+  // 2) pehle admin check (non-admin ko ye na pata chale ki user exist karta hai ya nahi)
+  const admin = await prisma.membership.findUnique({
+    where: { userId_workspaceId: { userId: invitedBy, workspaceId } },
+  });
+  if (!admin || admin.role !== "admin") {
+    throw new Error("Only workspace admins can send invitations");
   }
-})
-if (existingMember) {
- throw new Error("User is already a member")
-}
 
-const existingInvitation = await prisma.workspaceInvite.findFirst({
-  where: {
-    workspaceId,
-    email:normalizedEmail,
-    status: "PENDING",
-  },
+  // 3) invited user exist karta hai?
+  const invitedUser = await prisma.user.findUnique({
+  where: { email: email.trim().toLowerCase() },
+  select: { id: true },
 });
 
-if (existingInvitation) {
-  throw new Error("Invitation already pending");
-}
+  if (!invitedUser) {
+    throw new Error("User does not exist");
+  }
 
-const token = crypto.randomBytes(32).toString("hex")
-const tokenHash = crypto.createHash("sha256").update(token).digest("hex")
+  const invitedUserId = invitedUser.id
 
-const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+   if (invitedBy === invitedUserId) {
+    throw new Error("You cannot invite yourself");
+  }
 
-const frontendUrl = process.env.FRONTEND_URL;
+  // 4) already member to nahi?
+  const existingMember = await prisma.membership.findUnique({
+    where: { userId_workspaceId: { userId: invitedUserId, workspaceId } },
+  });
+  if (existingMember) {
+    throw new Error("User is already a member");
+  }
 
-if (!frontendUrl) {
-  throw new Error("FRONTEND_URL is not configured");
-}
-
-const invitationUrl = `${frontendUrl}/invitations/accept?token=${token}`;
-
-
-const invitation = await prisma.workspaceInvite.create({
-  data:{
-    workspaceId,
-    email:normalizedEmail,
-    invitedBy,
-    role,
-    tokenHash,
-    expiresAt,
-  },
-})
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() +  7 * 24 * 60 * 60 * 1000);
 
 
-return {
-  invitation: {
-    id: invitation.id,
-    email: invitation.email,
-    role: invitation.role,
-    status: invitation.status,
-    expiresAt: invitation.expiresAt,
-  },
-  invitationUrl,
+    return await prisma.$transaction(async (tx) => {
+      // purani expired PENDING invite ko EXPIRED kar do, warna wo naya invite block karegi
+      await tx.workspaceInvite.updateMany({
+        where: {
+          workspaceId,
+          invitedUserId,
+          status: "PENDING",
+          expiresAt: { lte: now },
+        },
+        data: { status: "EXPIRED" },
+      });
+
+      const existingInvitation = await tx.workspaceInvite.findFirst({
+        where: { workspaceId, invitedUserId, status: "PENDING" },
+      });
+      if (existingInvitation) {
+        throw new Error("Invitation already pending");
+      }
+
+      const invitation = await tx.workspaceInvite.create({
+        data: { workspaceId, invitedUserId, invitedBy, role, expiresAt },
+      });
+
+      return {
+        invitation: {
+          id: invitation.id,
+          invitedUserId: invitation.invitedUserId,
+          role: invitation.role,
+          status: invitation.status,
+          expiresAt: invitation.expiresAt,
+        },
+      };
+    });
+
 };
 
-}
 
 
-export const acceptInvitation = async (token: string, userId: number) => {
+
+export const acceptInvitation = async (inviteId: number,userId: number) => {
   const currentUser = await prisma.user.findUnique({
     where: { id: userId },
   });
-  if (!currentUser) {
+  if (!currentUser ) {
     throw new Error("No logged in User");
   }
 
-  const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
-
   return prisma.$transaction(async (tx) => {
-    const invite = await tx.workspaceInvite.findUnique({
-      where: { tokenHash },
+    const invite = await tx.workspaceInvite.findFirst({
+      where: { 
+        id:inviteId, 
+        invitedUserId:currentUser.id
+      },
     });
-
-    // email normalization
-    if (
-      !invite ||
-      invite.email !== currentUser.email.trim().toLowerCase()
-    ) {
+    if (!invite) {
       throw new Error("Invitation not found");
     }
 
@@ -568,7 +545,7 @@ export const acceptInvitation = async (token: string, userId: number) => {
   });
 };
 
-export const rejectInvitation = async(token:string,userId:number)=>{
+export const rejectInvitation = async(inviteId:number,userId:number)=>{
 
    const currentUser = await prisma.user.findUnique({
     where: { id: userId },
@@ -577,19 +554,16 @@ export const rejectInvitation = async(token:string,userId:number)=>{
     throw new Error("No logged in User");
   }
 
-  const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
-
 return prisma.$transaction( async (tx) =>{
 
-  const invite = await tx.workspaceInvite.findUnique({
-      where: { tokenHash },
+  const invite = await tx.workspaceInvite.findFirst({
+      where: { 
+        id:inviteId,
+        invitedUserId:currentUser.id
+      },
     });
-
-    // email normalization
-    if (
-      !invite ||
-      invite.email !== currentUser.email.trim().toLowerCase()
-    ) {
+    
+    if (!invite) {
       throw new Error("Invitation not found");
     }
 
@@ -623,12 +597,94 @@ return prisma.$transaction( async (tx) =>{
 
 export const revokeInvitation = async(workspaceId:number,inviteId:number,userId:number)=>{
 
+
+  const admin = await prisma.membership.findFirst({
+    where:{
+      userId,
+      workspaceId,
+      role:'admin'
+    }
+  })
+
+  if(!admin){
+    throw new Error('Only admin can cancel invitation')
+  }
+
 const { count } = await prisma.workspaceInvite.updateMany({
-  where: { id: inviteId, invitedBy: userId, status: "PENDING" },
+  where: { 
+    id: inviteId,
+    workspaceId,
+    invitedBy: userId, 
+    status: "PENDING" 
+  },
   data: { status: "REVOKED" },
 });
 
 if (count !== 1) throw new Error("Pending invitation not found");
 
+return { id: inviteId, status: "REVOKED" as const };
 
 }
+
+export const listAdminInvites = async(userId:number,workspaceId:number)=>{
+
+  const admin = await prisma.membership.findFirst({
+    where:{
+      userId,
+      workspaceId,
+      role:'admin'
+    }
+  }) 
+
+  if(!admin){
+    throw new Error('Only Admin can view invitations')
+  }
+
+  return prisma.workspaceInvite.findMany({
+    where:{
+      invitedBy:userId,
+      status:'PENDING',
+      expiresAt: { gt: new Date() },
+    },
+    select: 
+    { 
+      id: true, 
+      email: true, 
+      role: true, 
+      status: true, 
+      expiresAt: true, 
+      createdAt: true 
+    },
+    orderBy: { createdAt: 'desc' },
+  })
+  
+}
+
+
+export const listReceivedInvites = async (userId: number) => {
+
+  const currentUser = await prisma.user.findUnique({
+    where: { id: userId },
+  });
+
+  if (!currentUser) {
+    throw new Error("No logged in User");
+  }
+
+  return prisma.workspaceInvite.findMany({
+    where: {
+      email: currentUser.email.trim().toLowerCase(),
+      status: "PENDING",
+      expiresAt: { gt: new Date() },
+    },
+    select: {
+      id: true,
+      role: true,
+      status: true,
+      expiresAt: true,
+      createdAt: true,
+      workspace: { select: { id: true, name: true } },
+    },
+    orderBy: { createdAt: "desc" },
+  });
+};

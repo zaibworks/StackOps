@@ -12,7 +12,10 @@ import { createWorkspace,
     lastOpenedUpdated,
     createInvitation,
     acceptInvitation,
-    rejectInvitation
+    rejectInvitation,
+    revokeInvitation,
+    listAdminInvites,
+    listReceivedInvites
     
  } from "./workspace.service.js";
  import type { Response,Request } from "express";
@@ -237,10 +240,13 @@ export const lastOpenedUpdatedController = async(req:Request,res:Response)=>{
     throw new Error("Unauthorized");
 }
     const userId = req.user.userId;
-    const { workspaceId } = req.params; 
-    if(typeof workspaceId !=="number"){
+    const  workspaceParams  = req.params.workspaceId
+    if(typeof workspaceParams !=="string"){
         throw new Error("WorkspaceID is invalid")
     }  
+
+    const workspaceId = parseInt(workspaceParams)
+
     await lastOpenedUpdated(userId, workspaceId);
 
     res.status(200).json({ message: "Workspace marked as opened" });
@@ -257,12 +263,14 @@ export const createInvitationController = async(req:Request,res:Response)=>{
     throw new Error("Unauthorized");
 }
 const userId = req.user.userId
-const {workspaceId}  = req.params
+const {workspaceParams}  = req.params
 const {role,email}  = req.body
 
- if(typeof workspaceId !=="number"){
-        throw new Error("WorkspaceID is invalid")
-    } 
+if(typeof workspaceParams !=="string"){
+       throw new Error("WorkspaceID is invalid")
+   } 
+const workspaceId = parseInt(workspaceParams)
+
 
 const result = await createInvitation(userId,workspaceId,role,email)
 
@@ -280,13 +288,19 @@ return res.status(201).json({
 
 export const acceptInvitationController =async(req:Request,res:Response)=>{
     try{
-        const token = req.body.token
+         if (!req.user) {
+    throw new Error("Unauthorized");
+}
+        const inviteIdParams = req.params.inviteId
         const userId = req.user?.userId
-        if( typeof userId != 'number'){
-            throw new Error('UserId is invalid')
-        }
 
-        const {workspaceId,role} = await acceptInvitation(token,userId)
+        if(typeof inviteIdParams !='string'){
+            throw new Error('InviteId is Invalid')
+        }
+        const inviteId = parseInt(inviteIdParams)
+       
+
+        const {workspaceId,role} = await acceptInvitation(inviteId,userId)
 
         res.status(200).json({message:'Invitation Accepted Successfully',workspaceId,role})
 
@@ -299,14 +313,18 @@ export const acceptInvitationController =async(req:Request,res:Response)=>{
 
 export const rejectInvitationController= async(req:Request,res:Response)=>{
 try {
-    const token = req.body.token
-    const userId = req.user?.userId
+     if (!req.user) {
+    throw new Error("Unauthorized");
+}
+        const inviteIdParams = req.params.inviteId
+        const userId = req.user?.userId
 
-    if(typeof userId != 'number'){
-        throw new Error('UserId is invalid')
-    }
+        if(typeof inviteIdParams !='string'){
+            throw new Error('InviteId is Invalid')
+        }
+        const inviteId = parseInt(inviteIdParams)
 
-    const {id,status} = await rejectInvitation(token,userId)
+    const {id,status} = await rejectInvitation(inviteId,userId)
 
     res.status(200).json({message:'Invitation Rejected Successfully',id})
     
@@ -315,5 +333,86 @@ try {
         res.status(400).json({ message: e.message });
     }
 }
+}
+
+export const revokeInvitationController= async(req:Request,res:Response)=>{
+
+    try {
+          if (!req.user) {
+    throw new Error("Unauthorized");
+}
+        const inviteIdParams = req.params.inviteId
+        const workspaceParams = req.params.workspaceId
+        const userId = req.user?.userId
+        
+        if(typeof workspaceParams !='string'){
+            throw new Error('WorkspaceId is Invalid')
+        }
+        if(typeof inviteIdParams !='string'){
+            throw new Error('InviteId is Invalid')
+        }
+        const inviteId = parseInt(inviteIdParams)
+        const workspaceId = parseInt(workspaceParams)
+
+const invite = await revokeInvitation(workspaceId,userId,inviteId)
+
+return res.status(200).json({message:'Invitation unsent successfully'})
+        
+    } catch (e) {
+        if(e instanceof Error){
+        res.status(400).json({ message: e.message });
+    }
+    }
+
+}
+
+export const listAdminInvitesController = async(req:Request,res:Response)=>{
+    try {
+          if (!req.user) {
+    throw new Error("Unauthorized");
+}
+        const workspaceParams = req.params.workspaceId
+        const userId = req.user?.userId
+        
+        if(typeof workspaceParams !='string'){
+            throw new Error('WorkspaceId is Invalid')
+        }
+
+        const workspaceId = parseInt(workspaceParams)
+
+      const invites = await listAdminInvites(workspaceId,userId)
+
+      return res.status(200).json({message:'All members you invited',invites})
+
+        
+    } catch (e) {
+        if(e instanceof Error){
+        res.status(400).json({ message: e.message });
+    }
+        
+    }
+}
+
+export const listReceivedInvitesController = async(req:Request,res:Response)=>{
+    try {
+         if (!req.user) {
+    throw new Error("Unauthorized");
+}
+
+        const userId = req.user?.userId
+
+if(typeof userId != 'number'){
+        throw new Error("UserId is invalid")
+      }
+        
+      const invites = await listReceivedInvites(userId)
+
+    return res.status(200).json({message:'All workspace invitations',invites})
+
+    } catch (e) {
+        if(e instanceof Error){
+        res.status(400).json({ message: e.message });
+    }
+    }
 }
 

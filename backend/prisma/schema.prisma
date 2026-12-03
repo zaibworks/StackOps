@@ -23,7 +23,9 @@ model User {
   memberships Membership[]
   comments Comment[]
   activities Activity[]
-  invitations WorkspaceInvite[]
+
+  invitesSent     WorkspaceInvite[] @relation("InviteSender")
+  invitesReceived WorkspaceInvite[] @relation("InviteReceiver")
 
 
 }
@@ -132,31 +134,26 @@ enum  InvitationStatus{
   REVOKED
 }
 
-model WorkspaceInvite{
+model WorkspaceInvite {
   id Int @id @default(autoincrement())
 
-  workspaceId Int
-  email String
-  invitedBy Int
+  workspaceId   Int
+  invitedBy     Int // sender (admin)
+  invitedUserId Int // receiver (existing user)
 
-  role Role @default(member)
+  role   Role             @default(member)
   status InvitationStatus @default(PENDING)
 
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-   tokenHash   String           @unique
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  inviter   User      @relation("InviteSender", fields: [invitedBy], references: [id], onDelete: Cascade)
+  invitee   User      @relation("InviteReceiver", fields: [invitedUserId], references: [id], onDelete: Cascade)
 
-  expiresAt   DateTime
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
-
-
-  workspace   Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  inviter     User             @relation(fields: [invitedBy], references: [id], onDelete: Cascade)
-
-  @@index([email, status])
-  @@index([workspaceId, status])
-  @@index([invitedBy])
-
-
+  @@index([invitedUserId, status])          // received list
+  @@index([workspaceId, invitedBy, status]) // admin sent list
+  @@index([expiresAt])                      // expiry cleanup
 }
 
