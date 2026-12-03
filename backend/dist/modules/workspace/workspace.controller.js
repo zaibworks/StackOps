@@ -1,5 +1,5 @@
 import prisma from "../../db.js";
-import { createWorkspace, getMyWorkspace, inviteMember, getWorkspaceMembers, removeMember, updateWorkspace, getWorkspacebyId, leaveWorkspace, changeMemberRole, deleteWorkspace, lastOpenedUpdated, createInvitation, acceptInvitation, rejectInvitation, revokeInvitation, listAdminInvites, listReceivedInvites } from "./workspace.service.js";
+import { createWorkspace, getMyWorkspace, getWorkspaceMembers, removeMember, updateWorkspace, getWorkspacebyId, leaveWorkspace, changeMemberRole, deleteWorkspace, lastOpenedUpdated, createInvitation, acceptInvitation, rejectInvitation, revokeInvitation, listAdminInvites, listReceivedInvites } from "./workspace.service.js";
 export const createWorkspaceController = async (req, res) => {
     try {
         if (!req.user) {
@@ -28,27 +28,6 @@ export const getMyWorkspaceController = async (req, res) => {
         console.log(userId);
         const workspaces = await getMyWorkspace(userId);
         res.json(workspaces);
-    }
-    catch (e) {
-        if (e instanceof Error) {
-            res.status(500).json({ message: e.message });
-        }
-    }
-};
-export const inviteMemberController = async (req, res) => {
-    try {
-        if (!req.user) {
-            throw new Error("Unauthorized");
-        }
-        const { role, email } = req.body;
-        const workspaceParams = req.params.workspaceId;
-        if (typeof workspaceParams !== "string") {
-            throw new Error("WorkspaceID is invalid");
-        }
-        const workspaceId = parseInt(workspaceParams);
-        const adminId = req.user.userId;
-        const invite = await inviteMember(adminId, workspaceId, email, role);
-        res.status(201).json({ message: "Invitation sent successfully ", data: invite });
     }
     catch (e) {
         if (e instanceof Error) {

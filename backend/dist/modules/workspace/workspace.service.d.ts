@@ -31,14 +31,6 @@ export declare const getMyWorkspace: (userId: number) => Promise<{
         status: import("@prisma/client").$Enums.Status;
     }[];
 }[]>;
-export declare const inviteMember: (userId: number, workspaceId: number, email: string, role: Role) => Promise<{
-    id: number;
-    userId: number;
-    workspaceId: number;
-    role: import("@prisma/client").$Enums.Role;
-    createdAt: Date;
-    lastOpenedAt: Date | null;
-}>;
 export declare const getWorkspaceMembers: (workspaceId: number) => Promise<({
     user: {
         email: string;

@@ -67,50 +67,50 @@ export const getMyWorkspace = async (userId) => {
         members: [{ role: m.role }]
     }));
 };
-export const inviteMember = async (userId, workspaceId, email, role) => {
-    const admin = await prisma.membership.findFirst({
-        where: {
-            userId,
-            workspaceId,
-            role: 'admin'
-        }
-    });
-    if (!admin) {
-        throw new Error("Cannot invite: User is not admin");
-    }
-    const invitedUser = await prisma.user.findUnique({
-        where: {
-            email
-        }
-    });
-    if (!invitedUser) {
-        throw new Error("User do not exist");
-    }
-    const existingMember = await prisma.membership.findUnique({
-        where: {
-            userId_workspaceId: {
-                userId: invitedUser.id,
-                workspaceId
-            }
-        }
-    });
-    if (existingMember) {
-        throw new Error("User is already a member");
-    }
-    const newMember = await prisma.membership.create({
-        data: {
-            userId: invitedUser.id,
-            workspaceId,
-            role
-        }
-    });
-    await createActivity({
-        userId,
-        workspaceId,
-        action: `Invited ${invitedUser.name} as ${role}`
-    });
-    return newMember;
-};
+// export const inviteMember = async(userId:number, workspaceId:number, email:string, role:Role)=>{
+//      const  admin = await prisma.membership.findFirst({
+//       where:{
+//         userId,
+//        workspaceId,
+//         role:'admin'
+//       }
+//      })
+//      if (!admin) {
+//   throw new Error("Cannot invite: User is not admin")
+// }
+//      const invitedUser = await prisma.user.findUnique({
+//        where:{
+//         email
+//        }
+//      })
+//      if (!invitedUser) {
+//   throw new Error("User do not exist")
+// }
+// const existingMember = await prisma.membership.findUnique({
+//   where:{
+//     userId_workspaceId:{
+//       userId:invitedUser.id,
+//       workspaceId
+//     }
+//   }
+// })
+// if (existingMember) {
+//  throw new Error("User is already a member")
+// }
+// const newMember = await prisma.membership.create({
+//   data:{
+//    userId:invitedUser.id,
+//    workspaceId,
+//    role
+//   }
+// })
+// await createActivity({
+//   userId,
+//   workspaceId,
+//   action: `Invited ${invitedUser.name} as ${role}`
+// })
+// return newMember
+// }
 export const getWorkspaceMembers = async (workspaceId) => {
     const allUsers = await prisma.membership.findMany({
         where: { workspaceId },
@@ -457,6 +457,11 @@ export const acceptInvitation = async (inviteId, userId) => {
                 workspaceId: invite.workspaceId,
                 role: invite.role,
             },
+        });
+        await createActivity({
+            userId,
+            workspaceId: invite.workspaceId,
+            action: `Invited ${currentUser.name} as ${invite.role}`
         });
         return {
             workspaceId: membership.workspaceId,
