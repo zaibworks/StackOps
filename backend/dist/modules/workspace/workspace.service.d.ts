@@ -136,14 +136,44 @@ export declare const deleteWorkspace: (workspaceId: number, userId: number) => P
     updatedAt: Date;
 }>;
 export declare const lastOpenedUpdated: (userId: number, workspaceId: number) => Promise<void>;
-export declare const createInvitation: (invitedBy: number, workspaceId: number, role: Role, email: string) => Promise<{
+export declare const createInvitation: (userId: number, workspaceId: number, role: Role, email: string) => Promise<{
     invitation: {
         id: number;
-        email: string;
+        invitedUserId: number;
         role: import("@prisma/client").$Enums.Role;
         status: import("@prisma/client").$Enums.InvitationStatus;
         expiresAt: Date;
     };
-    invitationUrl: string;
 }>;
+export declare const acceptInvitation: (inviteId: number, userId: number) => Promise<{
+    workspaceId: number;
+    role: import("@prisma/client").$Enums.Role;
+}>;
+export declare const rejectInvitation: (inviteId: number, userId: number) => Promise<{
+    id: number;
+    status: "DECLINED";
+}>;
+export declare const revokeInvitation: (workspaceId: number, inviteId: number, userId: number) => Promise<{
+    id: number;
+    status: "REVOKED";
+}>;
+export declare const listAdminInvites: (userId: number, workspaceId: number) => Promise<{
+    createdAt: Date;
+    expiresAt: Date;
+    id: number;
+    invitedUserId: number;
+    role: import("@prisma/client").$Enums.Role;
+    status: import("@prisma/client").$Enums.InvitationStatus;
+}[]>;
+export declare const listReceivedInvites: (userId: number) => Promise<{
+    createdAt: Date;
+    expiresAt: Date;
+    id: number;
+    role: import("@prisma/client").$Enums.Role;
+    status: import("@prisma/client").$Enums.InvitationStatus;
+    workspace: {
+        id: number;
+        name: string;
+    };
+}[]>;
 //# sourceMappingURL=workspace.service.d.ts.map

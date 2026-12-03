@@ -36,11 +36,12 @@ router.delete('/:workspaceId/leave',authMiddlware,workspaceMemberMiddlware,leave
 router.get('/:workspaceId',authMiddlware,workspaceMemberMiddlware,getWorkspacebyIdController)
 router.delete('/:workspaceId',authMiddlware,workspaceMemberMiddlware,deleteWorkspaceController)
 router.patch('/:workspaceId/open',authMiddlware,workspaceMemberMiddlware,lastOpenedUpdatedController)
-router.post('/invitations/send',authMiddlware,createInvitationController)
-router.post('/invitations/accept',authMiddlware,acceptInvitationController)
-router.post('/invitations/reject',authMiddlware,rejectInvitationController)
+router.post('/invitations/:workspaceId/send',authMiddlware,createInvitationController)
+router.post('/invitations/accept/:inviteId',authMiddlware,acceptInvitationController)
+router.post('/invitations/reject/:inviteId',authMiddlware,rejectInvitationController)
 router.post('/invitations/:workspaceId/revoke/:inviteId',authMiddlware,revokeInvitationController)
-router.get('/invitations/sent/:workspaceId',authMiddlware,listAdminInvitesController)
+router.get('/invitations/sentList/:workspaceId',authMiddlware,listAdminInvitesController)
+router.get('/invitations/gotList',authMiddlware,rejectInvitationController)
 
 
 

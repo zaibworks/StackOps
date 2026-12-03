@@ -2,7 +2,6 @@ import prisma from '../../db.js';
 import createActivity from '../../utils/createActivity.js';
 import type { CreateWorkspaceInput,UpdateWorksapceInput } from './workspace.schema.js';
 import { Role,InvitationStatus } from '@prisma/client';
-import crypto from "node:crypto";
 
 export const createWorkspace = async (name:string, userId:number) => {
   const existingWorkspace =await prisma.workspace.findFirst({
@@ -637,7 +636,7 @@ export const listAdminInvites = async(userId:number,workspaceId:number)=>{
   }) 
 
   if(!admin){
-    throw new Error('Only Admin can view invitations')
+    throw new Error('Only Admin can view sent invitations')
   }
 
   return prisma.workspaceInvite.findMany({
@@ -649,7 +648,7 @@ export const listAdminInvites = async(userId:number,workspaceId:number)=>{
     select: 
     { 
       id: true, 
-      email: true, 
+      invitedUserId: true, 
       role: true, 
       status: true, 
       expiresAt: true, 
@@ -673,7 +672,7 @@ export const listReceivedInvites = async (userId: number) => {
 
   return prisma.workspaceInvite.findMany({
     where: {
-      email: currentUser.email.trim().toLowerCase(),
+      invitedUserId: currentUser.id,
       status: "PENDING",
       expiresAt: { gt: new Date() },
     },
