@@ -144,7 +144,7 @@ const InviteModal = ({ workspaceId, onClose, onInviteSuccess }) => {
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pb-4">
 
           {/* Member Card */}
-          {invitatinos.map(inv=>(
+          {invitations.map(inv=>(
           <div key={inv.id}
           className="flex shrink-0 w-full items-center justify-between gap-3 rounded-lg border border-zinc-800/80 bg-zinc-950/40 px-3 py-3 text-left transition-colors hover:border-zinc-700 hover:bg-zinc-950/80">
 
