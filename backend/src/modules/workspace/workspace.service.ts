@@ -708,3 +708,7 @@ export const listReceivedInvites = async (userId: number) => {
     orderBy: { createdAt: "desc" },
   });
 };
+
+export const newFunc=()=>{
+
+}
