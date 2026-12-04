@@ -1,12 +1,16 @@
 import React, { useState } from "react";
 import api from "../../api/axios";
 import { ChevronDown, Ellipsis } from "lucide-react";
+import { useAuth } from "../../context/AuthContext";
 
 const InviteModal = ({ workspaceId, onClose, onInviteSuccess }) => {
   const [inviteEmail, setinviteEmail] = useState("");
   const [inviteRole, setinviteRole] = useState("member");
   const [inviteError, setinviteError] = useState("");
   const [inviting, setInviting] = useState(false);
+  const [adminInvitations, setAdminInvitations] = useState(null)
+
+  const {user} = useAuth()
 
   const inviteMember = async () => {
     if (!inviteEmail.trim()) {
@@ -17,7 +21,7 @@ const InviteModal = ({ workspaceId, onClose, onInviteSuccess }) => {
     setInviting(true);
 
     try {
-      await api.post(`workspace/${workspaceId}/invite`, {
+      await api.post(`workspace/invitations/${workspaceId}/send`, {
         email: inviteEmail,
         role: inviteRole,
       });
@@ -34,6 +38,17 @@ const InviteModal = ({ workspaceId, onClose, onInviteSuccess }) => {
       setInviting(false);
     }
   };
+
+  const listAdminInvites = async()=>{
+     try {
+     const invitations = await api.get(`workspace/invitations/sentList/${workspaceId}`)
+     setAdminInvitations(invitations?.data?.invites)
+     } catch (e) {
+       setinviteError(
+        e?.response?.data?.message || "Cannot get Admin invitations"
+      );
+     }
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
@@ -129,21 +144,23 @@ const InviteModal = ({ workspaceId, onClose, onInviteSuccess }) => {
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pb-4">
 
           {/* Member Card */}
-          <div className="flex shrink-0 w-full items-center justify-between gap-3 rounded-lg border border-zinc-800/80 bg-zinc-950/40 px-3 py-3 text-left transition-colors hover:border-zinc-700 hover:bg-zinc-950/80">
+          {invitatinos.map(inv=>(
+          <div key={inv.id}
+          className="flex shrink-0 w-full items-center justify-between gap-3 rounded-lg border border-zinc-800/80 bg-zinc-950/40 px-3 py-3 text-left transition-colors hover:border-zinc-700 hover:bg-zinc-950/80">
 
             <div className="flex min-w-0 items-center gap-3">
 
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-orange-500/15 bg-orange-500/10 text-sm font-semibold text-orange-400">
-                Z
+                {inv.invitee.name[0].toUpperCase()}
               </div>
 
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium text-zinc-200">
-                  Zaib
+                  {inv.invitee.name}
                 </p>
 
                 <p className="mt-0.5 truncate text-xs text-zinc-500">
-                  zaibfr4@gmail.com
+                  {inv.invitee.email}
                 </p>
               </div>
 
@@ -152,7 +169,7 @@ const InviteModal = ({ workspaceId, onClose, onInviteSuccess }) => {
             <div className="flex shrink-0 items-center gap-4">
 
               <span className="shrink-0 rounded-md bg-amber-500/20 px-2 py-1 text-[10px] font-medium text-amber-400 sm:text-xs">
-                Member
+                {inv.role}
               </span>
 
               <Ellipsis
@@ -163,6 +180,8 @@ const InviteModal = ({ workspaceId, onClose, onInviteSuccess }) => {
             </div>
 
           </div>
+          ))}
+
 
         </div>
 

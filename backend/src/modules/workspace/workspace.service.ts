@@ -649,6 +649,7 @@ export const listAdminInvites = async(userId:number,workspaceId:number)=>{
     where:{
       invitedBy:userId,
       status:'PENDING',
+      workspaceId,
       expiresAt: { gt: new Date() },
     },
     select: 
@@ -658,7 +659,14 @@ export const listAdminInvites = async(userId:number,workspaceId:number)=>{
       role: true, 
       status: true, 
       expiresAt: true, 
-      createdAt: true 
+      createdAt: true,
+       invitee: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+        }
+      }
     },
     orderBy: { createdAt: 'desc' },
   })
@@ -689,6 +697,13 @@ export const listReceivedInvites = async (userId: number) => {
       expiresAt: true,
       createdAt: true,
       workspace: { select: { id: true, name: true } },
+       inviter: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+        }
+      }
     },
     orderBy: { createdAt: "desc" },
   });

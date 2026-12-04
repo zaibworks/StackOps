@@ -154,6 +154,11 @@ export declare const listAdminInvites: (userId: number, workspaceId: number) => 
     expiresAt: Date;
     id: number;
     invitedUserId: number;
+    invitee: {
+        email: string;
+        id: number;
+        name: string | null;
+    };
     role: import("@prisma/client").$Enums.Role;
     status: import("@prisma/client").$Enums.InvitationStatus;
 }[]>;
@@ -161,6 +166,11 @@ export declare const listReceivedInvites: (userId: number) => Promise<{
     createdAt: Date;
     expiresAt: Date;
     id: number;
+    inviter: {
+        email: string;
+        id: number;
+        name: string | null;
+    };
     role: import("@prisma/client").$Enums.Role;
     status: import("@prisma/client").$Enums.InvitationStatus;
     workspace: {
