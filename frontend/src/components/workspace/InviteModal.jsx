@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import api from "../../api/axios";
 import { ChevronDown, Ellipsis } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
@@ -39,7 +39,8 @@ const InviteModal = ({ workspaceId, onClose, onInviteSuccess }) => {
     }
   };
 
-  const listAdminInvites = async()=>{
+  useEffect(() => {
+      const listAdminInvites = async()=>{
      try {
      const invitations = await api.get(`workspace/invitations/sentList/${workspaceId}`)
      setAdminInvitations(invitations?.data?.invites)
@@ -49,6 +50,13 @@ const InviteModal = ({ workspaceId, onClose, onInviteSuccess }) => {
       );
      }
   }
+
+  listAdminInvites()
+   
+  }, [])
+  
+
+
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
