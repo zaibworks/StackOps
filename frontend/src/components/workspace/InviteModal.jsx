@@ -1,107 +1,117 @@
-import React from 'react'
-import api from '../../api/axios'
-import { useState } from 'react'
-import { ChevronDown } from 'lucide-react'
 
-const InviteModal = ({workspaceId,onClose,onInviteSuccess}) => {
-  const [inviteEmail, setinviteEmail] = useState("")
-  const [inviteRole, setinviteRole] = useState("member")
-  const [inviteError, setinviteError] = useState("")
-  const [inviting, setInviting] = useState(false)
+import React, { useState } from "react";
+import api from "../../api/axios";
+import { ChevronDown, Ellipsis } from "lucide-react";
 
-  const inviteMember = async()=>{
-    if(!inviteEmail.trim()){
-      return setinviteError("Email is required")
+const InviteModal = ({ workspaceId, onClose, onInviteSuccess }) => {
+  const [inviteEmail, setinviteEmail] = useState("");
+  const [inviteRole, setinviteRole] = useState("member");
+  const [inviteError, setinviteError] = useState("");
+  const [inviting, setInviting] = useState(false);
+
+  const inviteMember = async () => {
+    if (!inviteEmail.trim()) {
+      return setinviteError("Email is required");
     }
-    setinviteError("")
-    setInviting(true)
-    try{
-         await api.post(`workspace/${workspaceId}/invite`,{
-          email:inviteEmail,
-          role:inviteRole
-         })
-         onInviteSuccess()
-         setinviteEmail("")
-         setinviteRole("member")
-         onClose()
-    }catch(e){
-      setinviteError( e?.response?.data?.message || "Invite failed")
-    }finally{
-      setInviting(false)
+
+    setinviteError("");
+    setInviting(true);
+
+    try {
+      await api.post(`workspace/${workspaceId}/invite`, {
+        email: inviteEmail,
+        role: inviteRole,
+      });
+
+      onInviteSuccess();
+      setinviteEmail("");
+      setinviteRole("member");
+      onClose();
+    } catch (e) {
+      setinviteError(
+        e?.response?.data?.message || "Invite failed"
+      );
+    } finally {
+      setInviting(false);
     }
-  }
+  };
+
   return (
-  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-    <div className="w-full max-w-md rounded-3xl border border-zinc-800 backdrop-blur-lg shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
 
-      {/* Header */}
-      <div className="flex items-center justify-between border-b border-zinc-800 px-5 py-4">
-        <div>
-          <h2 className="text-xl font-semibold text-zinc-100">
-            Invite Member
-          </h2>
+      {/* Modal */}
+      <div className="flex h-[500px] w-full max-w-[600px] flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-black/20 shadow-2xl">
 
-          <p className="mt-1 text-sm text-zinc-500">
-            Add a member to this workspace
-          </p>
-        </div>
+        {/* Header */}
+        <div className="flex shrink-0 items-center justify-between px-5 py-4">
 
-        <button
-          onClick={onClose}
-          className="rounded-xl p-2 text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200"
-        >
-          ✕
-        </button>
-      </div>
+          <div>
+            <h2 className="text-xl font-semibold text-zinc-100">
+              Invite Member
+            </h2>
 
-      {/* Body */}
-      <div className="space-y-5 p-5">
+            <p className="mt-1 text-sm text-zinc-500">
+              Invite new members to your workspace by entering their
+              email address and assigning an appropriate role. Expand
+              your team, manage permissions, and collaborate seamlessly.
+            </p>
+          </div>
 
-        {/* Email */}
-        <div>
-          <label className="mb-2 block text-sm text-zinc-400">
-            User Email
-          </label>
-
-          <input
-            type="email"
-            placeholder="john@example.com"
-            value={inviteEmail}
-            onChange={(e) => setinviteEmail(e.target.value)}
-            className="w-full rounded-2xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-sm text-zinc-100 outline-none focus:border-zinc-700"
-          />
-        </div>
-
-        {/* Role */}
-        <div>
-          <label className="mb-2 block text-sm text-zinc-400">
-            Role
-          </label>
-<div className='relative'>
-          <select
-            value={inviteRole}
-            onChange={(e) => setinviteRole(e.target.value)}
-            className="w-full rounded-2xl appearance-none border border-zinc-800 bg-zinc-950 px-4 py-3 text-sm text-zinc-100 outline-none focus:border-zinc-700"
+          <button
+            onClick={onClose}
+            className="ml-4 shrink-0 rounded-xl p-2 text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200"
           >
-            <option value="member">
-              Member
-            </option>
+            ✕
+          </button>
 
-            <option value="admin">
-              Admin
-            </option>
-          </select>
+        </div>
 
-           <ChevronDown
-    size={18}
-    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500"
-  />
+        {/* Invite Form */}
+        <div className="flex shrink-0 items-end gap-3 px-4 pt-5">
 
-</div>
+          {/* Email */}
+          <div className="min-w-0 flex-[2]">
+            <input
+              type="email"
+              placeholder="Email Address"
+              value={inviteEmail}
+              onChange={(e) => setinviteEmail(e.target.value)}
+              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-sm text-zinc-100 outline-none focus:border-zinc-700"
+            />
+          </div>
+
+          {/* Role */}
+          <div className="w-28 shrink-0">
+            <div className="relative">
+              <select
+                value={inviteRole}
+                onChange={(e) => setinviteRole(e.target.value)}
+                className="w-full appearance-none rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-sm text-zinc-100 outline-none focus:border-zinc-700"
+              >
+                <option value="member">Member</option>
+                <option value="admin">Admin</option>
+              </select>
+
+              <ChevronDown
+                size={18}
+                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500"
+              />
+            </div>
+          </div>
+
+          {/* Invite Button */}
+          <button
+            disabled={inviting}
+            onClick={inviteMember}
+            className="shrink-0 rounded-xl bg-orange-500 px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {inviting ? "Inviting..." : "Invite Member"}
+          </button>
+
         </div>
 
         {/* Error */}
-        <div className="h-5">
+        <div className="min-h-5 shrink-0 px-4 pt-1">
           {inviteError && (
             <p className="text-sm text-red-400">
               {inviteError}
@@ -109,31 +119,57 @@ const InviteModal = ({workspaceId,onClose,onInviteSuccess}) => {
           )}
         </div>
 
+        {/* Members Heading */}
+        <div className="flex shrink-0 items-center px-4 py-3">
+          <h2 className="text-xl font-semibold text-zinc-100">
+            Members Invited
+          </h2>
+        </div>
+
+        {/* Scrollable Member List */}
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pb-4">
+
+          {/* Member Card */}
+          <div className="flex shrink-0 w-full items-center justify-between gap-3 rounded-lg border border-zinc-800/80 bg-zinc-950/40 px-3 py-3 text-left transition-colors hover:border-zinc-700 hover:bg-zinc-950/80">
+
+            <div className="flex min-w-0 items-center gap-3">
+
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-orange-500/15 bg-orange-500/10 text-sm font-semibold text-orange-400">
+                Z
+              </div>
+
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium text-zinc-200">
+                  Zaib
+                </p>
+
+                <p className="mt-0.5 truncate text-xs text-zinc-500">
+                  zaibfr4@gmail.com
+                </p>
+              </div>
+
+            </div>
+
+            <div className="flex shrink-0 items-center gap-4">
+
+              <span className="shrink-0 rounded-md bg-amber-500/20 px-2 py-1 text-[10px] font-medium text-amber-400 sm:text-xs">
+                Member
+              </span>
+
+              <Ellipsis
+                size={20}
+                className="cursor-pointer rounded-xs text-zinc-500 hover:bg-zinc-600/20 hover:text-zinc-200"
+              />
+
+            </div>
+
+          </div>
+
+        </div>
+
       </div>
-
-      {/* Footer */}
-      <div className="flex justify-end gap-3 border-t border-zinc-800 px-5 py-4">
-
-        <button
-          onClick={onClose}
-          className="rounded-xl border border-zinc-800 px-5 py-2.5 text-sm text-zinc-300 hover:bg-zinc-800"
-        >
-          Cancel
-        </button>
-
-        <button
-          disabled={inviting}
-          onClick={inviteMember}
-          className="rounded-xl bg-zinc-100 px-5 py-2.5 text-sm font-medium text-zinc-900 hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {inviting ? "Inviting..." : "Invite Member"}
-        </button>
-
-      </div>
-
     </div>
-  </div>
-)
-}
+  );
+};
 
-export default InviteModal
+export default InviteModal;

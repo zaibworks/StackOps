@@ -11,6 +11,7 @@ import ProfileDropdown from "../ProfileDropdown.jsx";
 import { useState } from "react";
 import { useAuth } from "../../context/AuthContext.js";
 import api from "../../api/axios.js";
+import NotificationModal from "../modals/NotificationModal.jsx";
 
 function NavbarNew(){
   return(
@@ -33,6 +34,7 @@ const Navbar = ({
   const [query, setQuery] = useState("")
 
   const [showProfile, setShowProfile] = useState(false)
+  const [showNotification, setShowNotification] = useState(null)
   const navigate = useNavigate();
   const {user,setUser} = useAuth()
 
@@ -156,7 +158,8 @@ const filteredResults =
   {/* Right Section */}
   <div className="flex items-center gap-8 ml-auto relative">
 
-    <Bell strokeWidth={2} className="h-5 w-5 cursor-pointer"/>
+    <Bell onClick={()=>setShowNotification(prev => !prev)}
+    strokeWidth={2} className="h-5 w-5 cursor-pointer"/>
 
     {/* Avatar */}
     <div  onClick={() => setShowProfile(prev => !prev)}
@@ -171,6 +174,11 @@ const filteredResults =
       onSettings={() => navigate("/settings")}
     />
   )}
+  {
+    showNotification &&(
+      <NotificationModal onClose ={()=>setShowNotification(false)}/>
+    )
+  }
 
 
   </div>
