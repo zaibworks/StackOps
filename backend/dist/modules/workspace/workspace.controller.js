@@ -253,7 +253,7 @@ export const rejectInvitationController = async (req, res) => {
         }
         const inviteId = parseInt(inviteIdParams);
         const { id, status } = await rejectInvitation(inviteId, userId);
-        res.status(200).json({ message: 'Invitation Rejected Successfully', id });
+        res.status(200).json({ message: 'Invitation Rejected Successfully', id, status });
     }
     catch (e) {
         if (e instanceof Error) {
@@ -277,8 +277,8 @@ export const revokeInvitationController = async (req, res) => {
         }
         const inviteId = parseInt(inviteIdParams);
         const workspaceId = parseInt(workspaceParams);
-        const invite = await revokeInvitation(workspaceId, userId, inviteId);
-        return res.status(200).json({ message: 'Invitation unsent successfully' });
+        const { id, status } = await revokeInvitation(workspaceId, inviteId, userId);
+        return res.status(200).json({ message: 'Invitation unsent successfully', data: id, status });
     }
     catch (e) {
         if (e instanceof Error) {

@@ -178,5 +178,4 @@ export declare const listReceivedInvites: (userId: number) => Promise<{
         name: string;
     };
 }[]>;
-export declare const newFunc: () => void;
 //# sourceMappingURL=workspace.service.d.ts.map
