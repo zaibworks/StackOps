@@ -297,7 +297,7 @@ export const listAdminInvitesController = async (req, res) => {
             throw new Error('WorkspaceId is Invalid');
         }
         const workspaceId = parseInt(workspaceParams);
-        const invites = await listAdminInvites(workspaceId, userId);
+        const invites = await listAdminInvites(userId, workspaceId);
         return res.status(200).json({ message: 'All members you invited', invites });
     }
     catch (e) {

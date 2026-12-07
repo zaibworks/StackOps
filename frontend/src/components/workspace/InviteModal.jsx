@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from "react";
 import api from "../../api/axios";
-import { ChevronDown, Ellipsis } from "lucide-react";
+import { ChevronDown, Ellipsis,Ghost } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { div } from "motion/react-client";
 
 const InviteModal = ({ workspaceId, onClose,onInviteSuccess }) => {
   const [inviteEmail, setinviteEmail] = useState("");
   const [inviteRole, setinviteRole] = useState("member");
   const [inviteError, setinviteError] = useState("");
+  const [adminListError, setAdminListError] = useState("")
   const [inviting, setInviting] = useState(false);
   const [adminInvitations, setAdminInvitations] = useState([])
   const [loadingInvitations, setLoadingInvitations] = useState(true);
@@ -14,15 +16,13 @@ const InviteModal = ({ workspaceId, onClose,onInviteSuccess }) => {
   const {user} = useAuth()
 
     const listAdminInvites = async()=>{
-      setinviteError("")
+     setAdminListError("")
      try {
      const invitations = await api.get(`workspace/invitations/sentList/${workspaceId}`)
      setAdminInvitations(invitations?.data?.invites)
      loadingInvitations(false)
      } catch (e) {
-       setinviteError(
-        e?.response?.data?.message || "Cannot get Admin invitations"
-      );
+      setAdminListError(e?.response?.data?.message)
      }
   }
 
@@ -157,9 +157,14 @@ const InviteModal = ({ workspaceId, onClose,onInviteSuccess }) => {
 
           {/* Member Card */}
           {loadingInvitations ? (
-  <p>Loading invitations...</p>
+ <div className="ml-[50%]">
+        <p className="font-bold">Loading Your Invitations...</p>
+  </div>
 ) : adminInvitations.length === 0 ? (
-  <p>No pending invitations.</p>
+  <div className="ml-[50%] flex flex-col gap-3">
+        <Ghost size={28}/>
+        <p className="font-bold">No Peding Invitations</p>
+  </div>
 ) : (
   adminInvitations.map(inv => (
 <div key={inv.id}
