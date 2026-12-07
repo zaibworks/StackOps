@@ -360,7 +360,6 @@ export const listAdminInvitesController = async(req:Request,res:Response)=>{
 
       return res.status(200).json({message:'All members you invited',data:invites})
 
-        
     } catch (e) {
         if(e instanceof Error){
         res.status(400).json({ message: e.message });

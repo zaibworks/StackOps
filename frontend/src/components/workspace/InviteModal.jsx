@@ -58,7 +58,7 @@ const InviteModal = ({ workspaceId, onClose,onInviteSuccess }) => {
   useEffect(() => {
   listAdminInvites()
   
-  }, [workspaceId])
+  }, [])
   
 
 
@@ -162,12 +162,11 @@ const InviteModal = ({ workspaceId, onClose,onInviteSuccess }) => {
         <p className="font-bold">Loading Your Invitations...</p>
   </div>
 ) : adminInvitations.length === 0 ? (
-  <div className="ml-50 mt-20 flex flex-col gap-3">
-        <Ghost size={28}/>
+  <div className="ml-50 mt-20 flex items-center flex-col gap-3">
+        <Ghost size={35}/>
         <p className="font-bold">No Peding Invitations</p>
   </div>
-) : (
-  adminInvitations.map(inv => (
+) : ( adminInvitations.map(inv => (
 <div key={inv.id}
           className="flex shrink-0 w-full items-center justify-between gap-3 rounded-lg border border-zinc-800/80 bg-zinc-950/40 px-3 py-3 text-left transition-colors hover:border-zinc-700 hover:bg-zinc-950/80">
 
