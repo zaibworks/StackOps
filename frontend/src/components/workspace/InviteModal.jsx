@@ -11,12 +11,13 @@ const InviteModal = ({ workspaceId, onClose,onInviteSuccess }) => {
   const [adminListError, setAdminListError] = useState("")
   const [inviting, setInviting] = useState(false);
   const [adminInvitations, setAdminInvitations] = useState([])
-  const [loadingInvitations, setLoadingInvitations] = useState(true);
+  const [loadingInvitations, setLoadingInvitations] = useState(false);
 
   const {user} = useAuth()
 
     const listAdminInvites = async()=>{
-     setAdminListError("")
+     setAdminListError("");
+     loadingInvitations(true);
      try {
      const invitations = await api.get(`workspace/invitations/sentList/${workspaceId}`)
      setAdminInvitations(invitations?.data?.data)
