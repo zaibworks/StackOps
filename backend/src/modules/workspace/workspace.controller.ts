@@ -332,7 +332,7 @@ export const revokeInvitationController= async(req:Request,res:Response)=>{
 
 const {id,status} = await revokeInvitation(workspaceId,inviteId,userId)
 
-return res.status(200).json({message:'Invitation unsent successfully',data:id,status})
+return res.status(200).json({message:'Invitation unsent successfully',id,status})
         
     } catch (e) {
         if(e instanceof Error){

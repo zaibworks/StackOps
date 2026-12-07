@@ -217,7 +217,7 @@ const InviteModal = ({ workspaceId, onClose,onInviteSuccess }) => {
                 {inv.role}
               </span>
 
-             <button onClick={cancelInvite(inv.id)}
+             <button onClick={() => cancelInvite(inv.id)}
              className="shrink-0 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-1.5 text-xs font-medium text-red-400 transition-colors hover:border-red-500/40 hover:bg-red-500/20 hover:text-red-300">
             Cancel
            </button>

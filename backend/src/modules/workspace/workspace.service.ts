@@ -619,7 +619,6 @@ const { count } = await prisma.workspaceInvite.updateMany({
   where: { 
     id: inviteId,
     workspaceId,
-    invitedBy: userId, 
     status: "PENDING" 
   },
   data: { status: "REVOKED" },
