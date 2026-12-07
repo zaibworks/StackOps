@@ -17,11 +17,11 @@ const InviteModal = ({ workspaceId, onClose,onInviteSuccess }) => {
 
     const listAdminInvites = async()=>{
      setAdminListError("");
-     loadingInvitations(true);
+     setLoadingInvitations(true)
      try {
      const invitations = await api.get(`workspace/invitations/sentList/${workspaceId}`)
      setAdminInvitations(invitations?.data?.data)
-     loadingInvitations(false)
+     setLoadingInvitations(false)
      } catch (e) {
       setAdminListError(e?.response?.data?.message)
      }
@@ -58,7 +58,7 @@ const InviteModal = ({ workspaceId, onClose,onInviteSuccess }) => {
   useEffect(() => {
   listAdminInvites()
   
-  }, [])
+  }, [workspaceId])
   
 
 
