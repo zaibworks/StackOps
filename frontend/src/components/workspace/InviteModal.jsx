@@ -59,6 +59,18 @@ const InviteModal = ({ workspaceId, onClose,onInviteSuccess }) => {
   listAdminInvites()
   
   }, [workspaceId])
+
+  
+  const cancelInvite = async(inviteId)=>{
+    try {
+      const invite = await api.post(`/workspace/invitations/${workspaceId}/revoke/${inviteId}`)
+      listAdminInvites()
+    } catch (e) {
+       setAdminListError(
+        e?.response?.data?.message || "Cannot Cancel"
+      );
+    }
+  }
   
 
 
@@ -154,7 +166,7 @@ const InviteModal = ({ workspaceId, onClose,onInviteSuccess }) => {
         </div>
 
         {/* Scrollable Member List */}
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pb-4">
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pb-4 custom-scrollbar">
 
           {/* Member Card */}
           {adminListError&&(
@@ -199,10 +211,10 @@ const InviteModal = ({ workspaceId, onClose,onInviteSuccess }) => {
                 {inv.role}
               </span>
 
-              <Ellipsis
-                size={20}
-                className="cursor-pointer rounded-xs text-zinc-500 hover:bg-zinc-600/20 hover:text-zinc-200"
-              />
+             <button onClick={cancelInvite(inv.id)}
+             className="shrink-0 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-1.5 text-xs font-medium text-red-400 transition-colors hover:border-red-500/40 hover:bg-red-500/20 hover:text-red-300">
+            Cancel
+           </button>
 
             </div>
 
