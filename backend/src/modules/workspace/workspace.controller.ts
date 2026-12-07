@@ -358,7 +358,7 @@ export const listAdminInvitesController = async(req:Request,res:Response)=>{
 
       const invites = await listAdminInvites(userId,workspaceId)
 
-      return res.status(200).json({message:'All members you invited',invites})
+      return res.status(200).json({message:'All members you invited',data:invites})
 
         
     } catch (e) {
