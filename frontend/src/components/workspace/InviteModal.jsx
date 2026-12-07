@@ -19,7 +19,7 @@ const InviteModal = ({ workspaceId, onClose,onInviteSuccess }) => {
      setAdminListError("")
      try {
      const invitations = await api.get(`workspace/invitations/sentList/${workspaceId}`)
-     setAdminInvitations(invitations?.data?.invites)
+     setAdminInvitations(invitations?.data?.data)
      loadingInvitations(false)
      } catch (e) {
       setAdminListError(e?.response?.data?.message)
