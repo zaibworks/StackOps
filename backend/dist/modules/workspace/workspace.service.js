@@ -524,7 +524,6 @@ export const revokeInvitation = async (workspaceId, inviteId, userId) => {
         where: {
             id: inviteId,
             workspaceId,
-            invitedBy: userId,
             status: "PENDING"
         },
         data: { status: "REVOKED" },
