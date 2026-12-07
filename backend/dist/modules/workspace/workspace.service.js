@@ -600,4 +600,6 @@ export const listReceivedInvites = async (userId) => {
         orderBy: { createdAt: "desc" },
     });
 };
+export const newFunc = () => {
+};
 //# sourceMappingURL=workspace.service.js.map

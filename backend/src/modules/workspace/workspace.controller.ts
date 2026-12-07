@@ -239,7 +239,7 @@ export const createInvitationController = async(req:Request,res:Response)=>{
     throw new Error("Unauthorized");
 }
 const userId = req.user.userId
-const {workspaceParams}  = req.params
+const workspaceParams  = req.params.workspaceId
 const {role,email}  = req.body
 
 if(typeof workspaceParams !=="string"){

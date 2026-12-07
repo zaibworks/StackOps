@@ -14,6 +14,7 @@ const InviteModal = ({ workspaceId, onClose,onInviteSuccess }) => {
   const {user} = useAuth()
 
     const listAdminInvites = async()=>{
+      setinviteError("")
      try {
      const invitations = await api.get(`workspace/invitations/sentList/${workspaceId}`)
      setAdminInvitations(invitations?.data?.invites)
