@@ -157,11 +157,11 @@ const InviteModal = ({ workspaceId, onClose,onInviteSuccess }) => {
 
           {/* Member Card */}
           {loadingInvitations ? (
- <div className="ml-[20]">
+ <div className="ml-50 mt-50">
         <p className="font-bold">Loading Your Invitations...</p>
   </div>
 ) : adminInvitations.length === 0 ? (
-  <div className="ml-[20] flex flex-col gap-3">
+  <div className="ml-50 mt-50 flex flex-col gap-3">
         <Ghost size={28}/>
         <p className="font-bold">No Peding Invitations</p>
   </div>
