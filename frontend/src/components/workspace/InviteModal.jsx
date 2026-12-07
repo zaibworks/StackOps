@@ -61,16 +61,22 @@ const InviteModal = ({ workspaceId, onClose,onInviteSuccess }) => {
   }, [workspaceId])
 
   
-  const cancelInvite = async(inviteId)=>{
-    try {
-      const invite = await api.post(`/workspace/invitations/${workspaceId}/revoke/${inviteId}`)
-      listAdminInvites()
-    } catch (e) {
-       setAdminListError(
-        e?.response?.data?.message || "Cannot Cancel"
-      );
-    }
+ const cancelInvite = async (inviteId) => {
+  setAdminListError("");
+
+  try {
+    await api.post(
+      `/workspace/invitations/${workspaceId}/revoke/${inviteId}`
+    );
+
+    await listAdminInvites();
+
+  } catch (e) {
+    setAdminListError(
+      e?.response?.data?.message || "Cannot Cancel"
+    );
   }
+};
   
 
 
