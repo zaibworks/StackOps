@@ -43,6 +43,8 @@ const Dashboard = () => {
 
   const navigate = useNavigate()
 
+  console.log("My Workspaces Name",workspaces)
+
 
   const progresssion =(w)=>{
 
@@ -54,6 +56,9 @@ const Dashboard = () => {
 
   const result = Math.round((donetasks*100)/totalTasks)
 
+  if(!result){
+    return 0 
+  }
   return result
   }
   

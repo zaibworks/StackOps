@@ -152,7 +152,7 @@ res.cookie("token", token, {
   maxAge: 7 * 24 * 60 * 60 * 1000,
 });
 
-res.redirect("https://stackops4.vercel.app/dashboard");
+res.redirect(`${process.env.FRONTEND_URL}/dashboard`);
 
 return res;
 

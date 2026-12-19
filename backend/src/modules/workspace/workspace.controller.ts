@@ -382,7 +382,7 @@ if(typeof userId != 'number'){
         
       const invites = await listReceivedInvites(userId)
 
-    return res.status(200).json({message:'All workspace invitations',invites})
+    return res.status(200).json({message:'All workspace invitations',data:invites})
 
     } catch (e) {
         if(e instanceof Error){

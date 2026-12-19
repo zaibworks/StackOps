@@ -185,7 +185,7 @@ const InviteModal = ({ workspaceId, onClose,onInviteSuccess }) => {
         <p className="font-bold">Loading Your Invitations...</p>
   </div>
 ) : adminInvitations.length === 0 ? (
-  <div className="ml-50 mt-20 flex items-center flex-col gap-3">
+  <div className="ml-5 mt-10 flex items-center flex-col gap-3">
         <Ghost size={35}/>
         <p className="font-bold">No Peding Invitations</p>
   </div>

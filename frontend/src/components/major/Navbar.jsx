@@ -11,6 +11,7 @@ import ProfileDropdown from "../ProfileDropdown.jsx";
 import { useState } from "react";
 import { useAuth } from "../../context/AuthContext.js";
 import api from "../../api/axios.js";
+import Notification from "../Notification.jsx";
 
 function NavbarNew(){
   return(
@@ -28,7 +29,7 @@ const Navbar = ({
   onTaskSelect,
   onMemberSelect
 }) => {
-
+const [showNotications, setShowNotications] = useState(false)
   const [showSearch, setShowSearch] = useState(false)
   const [query, setQuery] = useState("")
 
@@ -156,7 +157,13 @@ const filteredResults =
   {/* Right Section */}
   <div className="flex items-center gap-8 ml-auto relative">
 
-    <Bell strokeWidth={2} className="h-5 w-5 cursor-pointer"/>
+    <Bell onClick={()=>setShowNotications(prev=>!prev)} strokeWidth={2} className="h-5 w-5 cursor-pointer"/>
+
+      {showNotications &&(
+        <Notification isOpen={showNotications}  onClose={()=>setShowNotications(false)}/>
+      )}
+
+      
 
     {/* Avatar */}
     <div  onClick={() => setShowProfile(prev => !prev)}
