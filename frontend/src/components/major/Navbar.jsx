@@ -11,6 +11,7 @@ import ProfileDropdown from "../ProfileDropdown.jsx";
 import { useState } from "react";
 import { useAuth } from "../../context/AuthContext.js";
 import api from "../../api/axios.js";
+import Notification from "../Notification.jsx";
 
 function NavbarNew(){
   return(
@@ -28,6 +29,8 @@ const Navbar = ({
   onTaskSelect,
   onMemberSelect
 }) => {
+
+  const [showNotification, setShowNotification] = useState(false)
 
   const [showSearch, setShowSearch] = useState(false)
   const [query, setQuery] = useState("")
@@ -151,6 +154,8 @@ const filteredResults =
 
   </div>
 
+
+<Notification isOpen={showNotification} onClose={()=>setShowNotification(false)}/>
 
 
   {/* Right Section */}
