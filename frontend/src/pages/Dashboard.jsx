@@ -54,6 +54,10 @@ const Dashboard = () => {
 
   const result = Math.round((donetasks*100)/totalTasks)
 
+  if(!result){
+    return 0
+  }
+
   return result
   }
   
