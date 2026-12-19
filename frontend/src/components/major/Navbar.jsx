@@ -156,9 +156,6 @@ const filteredResults =
 
 
 
-      {showNotification &&(
-        <Notification isOpen={showNotification}  onClose={()=>setShowNotification(false)}/>
-      )}
 
 
 
@@ -167,6 +164,9 @@ const filteredResults =
 
 <Bell onClick={()=>setShowNotications(prev=>!prev)} strokeWidth={2} className="h-5 w-5 cursor-pointer"/>
   
+      {showNotification &&(
+        <Notification isOpen={showNotification}  onClose={()=>setShowNotification(false)}/>
+      )}
 
     {/* Avatar */}
     <div  onClick={() => setShowProfile(prev => !prev)}
