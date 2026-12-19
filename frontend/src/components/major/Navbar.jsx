@@ -162,7 +162,7 @@ const filteredResults =
   {/* Right Section */}
   <div className="flex items-center gap-8 ml-auto relative">
 
-<Bell onClick={()=>setShowNotications(prev=>!prev)} strokeWidth={2} className="h-5 w-5 cursor-pointer"/>
+<Bell onClick={()=>setShowNotification(prev=>!prev)} strokeWidth={2} className="h-5 w-5 cursor-pointer"/>
   
       {showNotification &&(
         <Notification isOpen={showNotification}  onClose={()=>setShowNotification(false)}/>
