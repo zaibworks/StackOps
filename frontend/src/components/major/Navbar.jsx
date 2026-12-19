@@ -155,13 +155,18 @@ const filteredResults =
   </div>
 
 
-<Notification isOpen={showNotification} onClose={()=>setShowNotification(false)}/>
+
+      {showNotications &&(
+        <Notification isOpen={showNotications}  onClose={()=>setShowNotications(false)}/>
+      )}
+
 
 
   {/* Right Section */}
   <div className="flex items-center gap-8 ml-auto relative">
 
-    <Bell strokeWidth={2} className="h-5 w-5 cursor-pointer"/>
+<Bell onClick={()=>setShowNotications(prev=>!prev)} strokeWidth={2} className="h-5 w-5 cursor-pointer"/>
+  
 
     {/* Avatar */}
     <div  onClick={() => setShowProfile(prev => !prev)}
