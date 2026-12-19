@@ -156,8 +156,8 @@ const filteredResults =
 
 
 
-      {showNotications &&(
-        <Notification isOpen={showNotications}  onClose={()=>setShowNotications(false)}/>
+      {showNotication &&(
+        <Notification isOpen={showNotication}  onClose={()=>setShowNotication(false)}/>
       )}
 
 
