@@ -1,137 +1,166 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import api from "../../api/axios";
-import { ChevronDown, Ellipsis,Ghost } from "lucide-react";
-import { useAuth } from "../../context/AuthContext";
-import { div } from "motion/react-client";
+import { ChevronDown, Ghost, LoaderCircle, RefreshCw } from "lucide-react";
 
-const InviteModal = ({ workspaceId, onClose,onInviteSuccess }) => {
-  const [inviteEmail, setinviteEmail] = useState("");
-  const [inviteRole, setinviteRole] = useState("member");
-  const [inviteError, setinviteError] = useState("");
-  const [adminListError, setAdminListError] = useState("")
+const InviteModal = ({ workspaceId, onClose, onInviteSuccess }) => {
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteRole, setInviteRole] = useState("member");
+
+  const [inviteError, setInviteError] = useState("");
+  const [adminListError, setAdminListError] = useState("");
+
   const [inviting, setInviting] = useState(false);
-  const [adminInvitations, setAdminInvitations] = useState([])
-  const [loadingInvitations, setLoadingInvitations] = useState(false);
+  const [adminInvitations, setAdminInvitations] = useState([]);
+  const [loadingInvitations, setLoadingInvitations] = useState(true);
 
-  const {user} = useAuth()
+  const [cancelLoadingId, setCancelLoadingId] = useState(null);
 
-    const listAdminInvites = async()=>{
-     setAdminListError("");
-     setLoadingInvitations(true)
-     try {
-     const invitations = await api.get(`workspace/invitations/sentList/${workspaceId}`)
-     setAdminInvitations(invitations?.data?.data)
-     setLoadingInvitations(false)
-     } catch (e) {
-      setAdminListError(e?.response?.data?.message)
-     }
-  }
+  // Fetch sent invitations
+  const listAdminInvites = useCallback(async () => {
+    setAdminListError("");
+    setLoadingInvitations(true);
 
+    try {
+      const response = await api.get(
+        `workspace/invitations/sentList/${workspaceId}`
+      );
+
+      const invitations = response?.data?.data;
+
+      setAdminInvitations(
+        Array.isArray(invitations) ? invitations : []
+      );
+    } catch (error) {
+      setAdminListError(
+        error?.response?.data?.message ||
+          "Failed to load invitations. Please try again."
+      );
+    } finally {
+      setLoadingInvitations(false);
+    }
+  }, [workspaceId]);
+
+  useEffect(() => {
+    listAdminInvites();
+  }, [listAdminInvites]);
+
+  // Send invitation
   const inviteMember = async () => {
     if (!inviteEmail.trim()) {
-      return setinviteError("Email is required");
+      setInviteError("Email is required.");
+      return;
     }
 
-    setinviteError("");
+    setInviteError("");
     setInviting(true);
 
     try {
       await api.post(`workspace/invitations/${workspaceId}/send`, {
-        email: inviteEmail,
+        email: inviteEmail.trim(),
         role: inviteRole,
       });
 
-      listAdminInvites()
-      onInviteSuccess()
-      setinviteEmail("");
-      setinviteRole("member");
+      setInviteEmail("");
+      setInviteRole("member");
+
+      onInviteSuccess?.();
       onClose();
-    } catch (e) {
-      setinviteError(
-        e?.response?.data?.message || "Invite failed"
+    } catch (error) {
+      setInviteError(
+        error?.response?.data?.message || "Invite failed. Please try again."
       );
     } finally {
       setInviting(false);
     }
   };
 
-  useEffect(() => {
-  listAdminInvites()
-  
-  }, [workspaceId])
+  // Cancel invitation
+  const cancelInvite = async (inviteId) => {
+    setAdminListError("");
+    setCancelLoadingId(inviteId);
 
-  
- const cancelInvite = async (inviteId) => {
-  setAdminListError("");
+    try {
+      await api.post(
+        `workspace/invitations/${workspaceId}/revoke/${inviteId}`
+      );
 
-  try {
-    await api.post(
-      `/workspace/invitations/${workspaceId}/revoke/${inviteId}`
-    );
+      // Update UI immediately
+      setAdminInvitations((prev) =>
+        prev.filter((inv) => inv.id !== inviteId)
+      );
 
-    await listAdminInvites();
-
-  } catch (e) {
-    setAdminListError(
-      e?.response?.data?.message || "Cannot Cancel"
-    );
-  }
-};
-  
-
-
+      onInviteSuccess?.();
+    } catch (error) {
+      setAdminListError(
+        error?.response?.data?.message ||
+          "Unable to cancel invitation. Please try again."
+      );
+    } finally {
+      setCancelLoadingId(null);
+    }
+  };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+    >
       {/* Modal */}
-      <div className="flex h-[500px] w-full max-w-[600px] flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-black/20 shadow-2xl">
-
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="flex max-h-[85vh] h-full w-full max-w-[600px] flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 shadow-2xl"
+      >
         {/* Header */}
-        <div className="flex shrink-0 items-center justify-between px-5 py-4">
-
-          <div>
+        <div className="flex shrink-0 items-start justify-between gap-4 px-5 py-4">
+          <div className="min-w-0">
             <h2 className="text-xl font-semibold text-zinc-100">
               Invite Member
             </h2>
 
             <p className="mt-1 text-sm text-zinc-500">
               Invite new members to your workspace by entering their
-              email address and assigning an appropriate role. Expand
-              your team, manage permissions, and collaborate seamlessly.
+              email address and assigning an appropriate role.
+              Expand your team and collaborate seamlessly.
             </p>
           </div>
 
           <button
+            type="button"
             onClick={onClose}
-            className="ml-4 shrink-0 rounded-xl p-2 text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200"
+            className="shrink-0 rounded-xl p-2 text-zinc-500 transition-colors hover:bg-zinc-800 hover:text-zinc-200"
           >
             ✕
           </button>
-
         </div>
 
         {/* Invite Form */}
-        <div className="flex shrink-0 items-end gap-3 px-4 pt-5">
-
+        <div className="flex shrink-0 flex-col gap-3 px-4 pt-3 sm:flex-row sm:items-end">
           {/* Email */}
           <div className="min-w-0 flex-[2]">
             <input
               type="email"
               placeholder="Email Address"
               value={inviteEmail}
-              onChange={(e) => setinviteEmail(e.target.value)}
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-sm text-zinc-100 outline-none focus:border-zinc-700"
+              onChange={(e) => {
+                setInviteEmail(e.target.value);
+                setInviteError("");
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !inviting) {
+                  inviteMember();
+                }
+              }}
+              className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm text-zinc-100 outline-none transition-colors placeholder:text-zinc-600 focus:border-zinc-600"
             />
           </div>
 
           {/* Role */}
-          <div className="w-28 shrink-0">
+          <div className="w-full shrink-0 sm:w-28">
             <div className="relative">
               <select
                 value={inviteRole}
-                onChange={(e) => setinviteRole(e.target.value)}
-                className="w-full appearance-none rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-sm text-zinc-100 outline-none focus:border-zinc-700"
+                onChange={(e) => setInviteRole(e.target.value)}
+                className="w-full appearance-none rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm text-zinc-100 outline-none focus:border-zinc-600"
               >
                 <option value="member">Member</option>
                 <option value="admin">Admin</option>
@@ -146,94 +175,146 @@ const InviteModal = ({ workspaceId, onClose,onInviteSuccess }) => {
 
           {/* Invite Button */}
           <button
+            type="button"
             disabled={inviting}
             onClick={inviteMember}
-            className="shrink-0 rounded-xl bg-orange-500 px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex shrink-0 items-center justify-center gap-2 rounded-xl bg-orange-500 px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-50"
           >
+            {inviting && (
+              <LoaderCircle size={16} className="animate-spin" />
+            )}
+
             {inviting ? "Inviting..." : "Invite Member"}
           </button>
-
         </div>
 
-        {/* Error */}
-        <div className="min-h-5 shrink-0 px-4 pt-1">
+        {/* Invite Error */}
+        <div className="min-h-6 shrink-0 px-4 pt-1">
           {inviteError && (
-            <p className="text-sm text-red-400">
-              {inviteError}
-            </p>
+            <p className="text-sm text-red-400">{inviteError}</p>
           )}
         </div>
 
         {/* Members Heading */}
-        <div className="flex shrink-0 items-center px-4 py-3">
-          <h2 className="text-xl font-semibold text-zinc-100">
+        <div className="flex shrink-0 items-center justify-between px-4 py-3">
+          <h2 className="text-lg font-semibold text-zinc-100">
             Members Invited
           </h2>
+
+          <button
+            type="button"
+            onClick={listAdminInvites}
+            disabled={loadingInvitations}
+            title="Refresh invitations"
+            className="rounded-lg p-2 text-zinc-500 transition-colors hover:bg-zinc-800 hover:text-zinc-200 disabled:opacity-50"
+          >
+            <RefreshCw
+              size={16}
+              className={loadingInvitations ? "animate-spin" : ""}
+            />
+          </button>
         </div>
 
-        {/* Scrollable Member List */}
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pb-4 custom-scrollbar">
-
-          {/* Member Card */}
-          {adminListError&&(
-            <div className="ml-50 mt-20 flex items-center flex-col gap-3 text-red-500">
-              {adminListError}
-            </div>
-          )}
+        {/* Invitation List */}
+        <div className="custom-scrollbar flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pb-4">
+          {/* Loading State */}
           {loadingInvitations ? (
- <div className="ml-50 mt-20">
-        <p className="font-bold">Loading Your Invitations...</p>
-  </div>
-) : adminInvitations.length === 0 ? (
-  <div className="ml-5 mt-10 flex items-center flex-col gap-3">
-        <Ghost size={35}/>
-        <p className="font-bold">No Peding Invitations</p>
-  </div>
-) :( adminInvitations.map(inv => (
-<div key={inv.id}
-          className="flex shrink-0 w-full items-center justify-between gap-3 rounded-lg border border-zinc-800/80 bg-zinc-950/40 px-3 py-3 text-left transition-colors hover:border-zinc-700 hover:bg-zinc-950/80">
+            <div className="flex min-h-48 flex-col items-center justify-center gap-3 text-zinc-500">
+              <LoaderCircle
+                size={30}
+                className="animate-spin text-orange-400"
+              />
 
-            <div className="flex min-w-0 items-center gap-3">
+              <p className="text-sm font-medium">
+                Loading invitations...
+              </p>
+            </div>
+          ) : adminListError ? (
+            /* Error State */
+            <div className="flex min-h-48 flex-col items-center justify-center gap-3 text-center">
+              <p className="text-sm text-red-400">
+                {adminListError}
+              </p>
 
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-orange-500/15 bg-orange-500/10 text-sm font-semibold text-orange-400">
-                {inv.invitee?.name?.charAt(0)?.toUpperCase() || "U"}
+              <button
+                type="button"
+                onClick={listAdminInvites}
+                className="flex items-center gap-2 rounded-lg border border-zinc-800 px-4 py-2 text-sm text-zinc-300 transition-colors hover:bg-zinc-800"
+              >
+                <RefreshCw size={14} />
+                Try Again
+              </button>
+            </div>
+          ) : adminInvitations.length === 0 ? (
+            /* Empty State */
+            <div className="flex min-h-48 flex-col items-center justify-center gap-3 text-center text-zinc-500">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full border border-zinc-800 bg-zinc-900">
+                <Ghost size={28} />
               </div>
 
-              <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-zinc-200">
-                 {inv.invitee?.name || "Unknown User"}
+              <div>
+                <p className="font-semibold text-zinc-300">
+                  No Pending Invitations
                 </p>
 
-                <p className="mt-0.5 truncate text-xs text-zinc-500">
-                 {inv.invitee?.email || "No email"}
+                <p className="mt-1 text-xs text-zinc-500">
+                  Invitations you send will appear here.
                 </p>
               </div>
-
             </div>
+          ) : (
+            /* Invitation Cards */
+            adminInvitations.map((inv) => (
+              <div
+                key={inv.id}
+                className="flex w-full shrink-0 items-center justify-between gap-3 rounded-lg border border-zinc-800/80 bg-zinc-900/40 px-3 py-3 transition-colors hover:border-zinc-700 hover:bg-zinc-900/80"
+              >
+                {/* User Info */}
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-orange-500/15 bg-orange-500/10 text-sm font-semibold text-orange-400">
+                    {inv.invitee?.name?.charAt(0)?.toUpperCase() || "U"}
+                  </div>
 
-            <div className="flex shrink-0 items-center gap-4">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-zinc-200">
+                      {inv.invitee?.name || "Unknown User"}
+                    </p>
 
-              <span className="shrink-0 rounded-md bg-amber-500/20 px-2 py-1 text-[10px] font-medium text-amber-400 sm:text-xs">
-                {inv.role}
-              </span>
+                    <p className="mt-0.5 truncate text-xs text-zinc-500">
+                      {inv.invitee?.email || "No email"}
+                    </p>
+                  </div>
+                </div>
 
-             <button onClick={() => cancelInvite(inv.id)}
-             className="shrink-0 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-1.5 text-xs font-medium text-red-400 transition-colors hover:border-red-500/40 hover:bg-red-500/20 hover:text-red-300">
-            Cancel
-           </button>
+                {/* Role + Cancel */}
+                <div className="flex shrink-0 items-center gap-2 sm:gap-4">
+                  <span className="shrink-0 rounded-md bg-amber-500/20 px-2 py-1 text-[10px] font-medium capitalize text-amber-400 sm:text-xs">
+                    {inv.role}
+                  </span>
 
-            </div>
-
-          </div>
-  
-  ))
-)}
-
-        
-
-
+                  <button
+                    type="button"
+                    disabled={cancelLoadingId === inv.id}
+                    onClick={() => cancelInvite(inv.id)}
+                    className="flex shrink-0 items-center justify-center gap-1 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-1.5 text-xs font-medium text-red-400 transition-colors hover:border-red-500/40 hover:bg-red-500/20 hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {cancelLoadingId === inv.id ? (
+                      <>
+                        <LoaderCircle
+                          size={13}
+                          className="animate-spin"
+                        />
+                        Cancelling...
+                      </>
+                    ) : (
+                      "Cancel"
+                    )}
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
         </div>
-
       </div>
     </div>
   );

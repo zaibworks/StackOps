@@ -13,16 +13,16 @@ const authMiddleware = (
 
   const token = req.cookies?.token;
 
-  console.log(
-    "JWT status:",
-    token ? "TOKEN FOUND" : "TOKEN MISSING"
-  );
+  // console.log(
+  //   "JWT status:",
+  //   token ? "TOKEN FOUND" : "TOKEN MISSING"
+  // );
 
-  if (!token) {
-    return res.status(401).json({
-      message: "Token missing",
-    });
-  }
+  // if (!token) {
+  //   return res.status(401).json({
+  //     message: "Token missing",
+  //   });
+  // }
   
   try {
     const authHeader = req.headers.authorization;
